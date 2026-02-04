@@ -2,10 +2,10 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Zap } from "lucide-react";
 import { ConflictData } from "@/lib/calculations";
 
 interface ConflictResolutionProps {
-  conflicts: ConflictData[];
+  conflicts?: ConflictData[];
 }
 
-const ConflictResolution = ({ conflicts }: ConflictResolutionProps) => {
+const ConflictResolution = ({ conflicts = [] }: ConflictResolutionProps) => {
   const resolvedCount = conflicts.filter(c => c.status === "resolved").length;
 
   return (
