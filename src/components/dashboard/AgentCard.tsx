@@ -1,12 +1,13 @@
-import { LucideIcon, TrendingUp, TrendingDown, AlertCircle, Info } from "lucide-react";
+import { LucideIcon, TrendingUp, TrendingDown, Info } from "lucide-react";
+import { formatBudgetImpact } from "@/lib/calculations";
 
 interface AgentCardProps {
   name: string;
   icon: LucideIcon;
   accent: string;
   decision: string;
-  budgetImpact: string;
-  headcountImpact: string;
+  budgetImpact: number;
+  headcountImpact: number;
   confidence: number;
   risk: "low" | "medium" | "high";
   trigger: string;
@@ -40,9 +41,14 @@ const AgentCard = ({
     teal: "agent-hr",
   };
 
+  const formatHeadcount = (value: number) => {
+    if (value === 0) return "0 FTE";
+    return value > 0 ? `+${value} FTE` : `${value} FTE`;
+  };
+
   return (
     <div
-      className={`glass-panel rounded-xl p-5 ${accentClasses[accent]} animate-fade-in-up hover:scale-[1.02] transition-transform cursor-pointer`}
+      className={`glass-panel rounded-xl p-5 ${accentClasses[accent]} animate-fade-in-up hover:scale-[1.02] transition-all duration-300 cursor-pointer`}
       style={{ animationDelay: `${animationDelay}ms` }}
     >
       {/* Header */}
@@ -57,7 +63,7 @@ const AgentCard = ({
               <span className={`text-xs px-1.5 py-0.5 rounded ${riskColors[risk]}`}>
                 {risk} risk
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-muted-foreground font-mono-nums">
                 {confidence}% conf.
               </span>
             </div>
@@ -78,26 +84,28 @@ const AgentCard = ({
         <div className="glass-panel rounded-lg p-3">
           <p className="text-xs text-muted-foreground mb-1">Budget Impact</p>
           <div className="flex items-center gap-1">
-            {budgetImpact.startsWith("+") ? (
+            {budgetImpact > 0 ? (
               <TrendingUp className="w-3.5 h-3.5 text-neon-red" />
             ) : (
               <TrendingDown className="w-3.5 h-3.5 text-neon-green" />
             )}
-            <span className="font-mono-nums text-sm font-semibold">
-              {budgetImpact}
+            <span className={`font-mono-nums text-sm font-semibold ${budgetImpact > 0 ? 'text-neon-red' : 'text-neon-green'}`}>
+              {formatBudgetImpact(budgetImpact)}
             </span>
           </div>
         </div>
         <div className="glass-panel rounded-lg p-3">
           <p className="text-xs text-muted-foreground mb-1">Headcount</p>
           <div className="flex items-center gap-1">
-            {headcountImpact.startsWith("+") ? (
+            {headcountImpact > 0 ? (
               <TrendingUp className="w-3.5 h-3.5 text-neon-orange" />
-            ) : (
+            ) : headcountImpact < 0 ? (
               <TrendingDown className="w-3.5 h-3.5 text-neon-green" />
-            )}
-            <span className="font-mono-nums text-sm font-semibold">
-              {headcountImpact}
+            ) : null}
+            <span className={`font-mono-nums text-sm font-semibold ${
+              headcountImpact > 0 ? 'text-neon-orange' : headcountImpact < 0 ? 'text-neon-green' : 'text-muted-foreground'
+            }`}>
+              {formatHeadcount(headcountImpact)}
             </span>
           </div>
         </div>
