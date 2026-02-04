@@ -1,35 +1,32 @@
 import { TrendingUp, TrendingDown, DollarSign, Target } from "lucide-react";
+import { formatCurrency } from "@/lib/calculations";
 
 interface KPIStripProps {
   investment: number;
+  profitGrowth: number;
+  ctcReduction: number;
+  overallConfidence: number;
 }
 
-const KPIStrip = ({ investment }: KPIStripProps) => {
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(value);
-  };
-
+const KPIStrip = ({ investment, profitGrowth, ctcReduction, overallConfidence }: KPIStripProps) => {
   const kpis = [
     {
       label: "Profit Growth Target",
-      value: "+15%",
+      value: `+${profitGrowth}%`,
       icon: TrendingUp,
       color: "neon-green",
       glow: "glow-green",
       trend: "increase",
+      status: profitGrowth >= 15 ? "On Track" : profitGrowth >= 10 ? "Adjusting" : "At Risk",
     },
     {
       label: "CTC Reduction",
-      value: "−2%",
+      value: `−${ctcReduction}%`,
       icon: TrendingDown,
       color: "neon-orange",
       glow: "glow-orange",
       trend: "decrease",
+      status: ctcReduction >= 2 ? "Optimizing" : ctcReduction >= 1 ? "Progressing" : "Limited",
     },
     {
       label: "Total Investment",
@@ -38,16 +35,28 @@ const KPIStrip = ({ investment }: KPIStripProps) => {
       color: "neon-cyan",
       glow: "glow-cyan",
       trend: "neutral",
+      status: investment >= 700000 ? "Well-Funded" : investment >= 400000 ? "Adequate" : "Constrained",
     },
     {
       label: "Overall Confidence",
-      value: "86%",
+      value: `${overallConfidence}%`,
       icon: Target,
       color: "neon-purple",
       glow: "glow-purple",
       trend: "neutral",
+      status: overallConfidence >= 85 ? "High" : overallConfidence >= 70 ? "Moderate" : "Low",
     },
   ];
+
+  const getStatusColor = (status: string) => {
+    if (["On Track", "Optimizing", "Well-Funded", "High"].includes(status)) {
+      return "bg-neon-green/10 text-neon-green";
+    }
+    if (["Adjusting", "Progressing", "Adequate", "Moderate"].includes(status)) {
+      return "bg-neon-orange/10 text-neon-orange";
+    }
+    return "bg-neon-red/10 text-neon-red";
+  };
 
   return (
     <div className="w-full px-6 py-4">
@@ -62,21 +71,16 @@ const KPIStrip = ({ investment }: KPIStripProps) => {
               <div className={`w-10 h-10 rounded-lg bg-${kpi.color}/10 flex items-center justify-center`}>
                 <kpi.icon className={`w-5 h-5 text-${kpi.color}`} />
               </div>
-              {kpi.trend === "increase" && (
-                <span className="text-xs px-2 py-1 rounded-full bg-neon-green/10 text-neon-green">
-                  ↑ On Track
-                </span>
-              )}
-              {kpi.trend === "decrease" && (
-                <span className="text-xs px-2 py-1 rounded-full bg-neon-orange/10 text-neon-orange">
-                  ↓ Optimizing
-                </span>
-              )}
+              <span className={`text-xs px-2 py-1 rounded-full ${getStatusColor(kpi.status)}`}>
+                {kpi.trend === "increase" && "↑ "}
+                {kpi.trend === "decrease" && "↓ "}
+                {kpi.status}
+              </span>
             </div>
             <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
               {kpi.label}
             </p>
-            <p className={`font-mono-nums text-3xl font-bold text-${kpi.color}`}>
+            <p className={`font-mono-nums text-3xl font-bold text-${kpi.color} transition-all duration-300`}>
               {kpi.value}
             </p>
           </div>

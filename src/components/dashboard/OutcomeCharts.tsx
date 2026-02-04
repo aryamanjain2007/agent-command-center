@@ -1,41 +1,41 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
-import { TrendingUp, Percent, Activity } from "lucide-react";
+import { TrendingUp, Percent, Activity, DollarSign } from "lucide-react";
+import { formatCurrency } from "@/lib/calculations";
 
-const OutcomeCharts = () => {
-  const profitData = [
-    { week: "W1", actual: 0, projected: 1.2 },
-    { week: "W2", actual: 1.8, projected: 2.5 },
-    { week: "W3", actual: 3.2, projected: 3.8 },
-    { week: "W4", actual: 4.5, projected: 5.2 },
-    { week: "W5", actual: 5.8, projected: 6.5 },
-    { week: "W6", actual: 7.2, projected: 7.8 },
-    { week: "W7", actual: null, projected: 9.2 },
-    { week: "W8", actual: null, projected: 10.5 },
-    { week: "W9", actual: null, projected: 11.8 },
-    { week: "W10", actual: null, projected: 13.2 },
-    { week: "W11", actual: null, projected: 14.2 },
-    { week: "W12", actual: null, projected: 15 },
-  ];
+interface OutcomeChartsProps {
+  profitData: { week: string; actual: number | null; projected: number }[];
+  ctcData: { week: string; actual: number | null; projected: number }[];
+  profitTarget: number;
+  ctcTarget: number;
+  totalSavings: number;
+}
 
-  const ctcData = [
-    { week: "W1", actual: 100, projected: 99.8 },
-    { week: "W2", actual: 99.5, projected: 99.5 },
-    { week: "W3", actual: 99.2, projected: 99.2 },
-    { week: "W4", actual: 98.9, projected: 99 },
-    { week: "W5", actual: 98.6, projected: 98.7 },
-    { week: "W6", actual: 98.4, projected: 98.5 },
-    { week: "W7", actual: null, projected: 98.2 },
-    { week: "W8", actual: null, projected: 98.1 },
-    { week: "W9", actual: null, projected: 98.0 },
-    { week: "W10", actual: null, projected: 98.0 },
-    { week: "W11", actual: null, projected: 98.0 },
-    { week: "W12", actual: null, projected: 98.0 },
-  ];
+const OutcomeCharts = ({ profitData, ctcData, profitTarget, ctcTarget, totalSavings }: OutcomeChartsProps) => {
+  const latestActualProfit = profitData.filter(d => d.actual !== null).pop()?.actual || 0;
+  const latestActualCTC = ctcData.filter(d => d.actual !== null).pop()?.actual || 100;
+  
+  const profitProgress = profitTarget > 0 ? ((latestActualProfit / profitTarget) * 100).toFixed(0) : "0";
+  const ctcProgress = ctcTarget > 0 ? (((100 - latestActualCTC) / ctcTarget) * 100).toFixed(0) : "0";
 
   const metrics = [
-    { label: "Profit Margin", value: "24.8%", change: "+2.3%", trend: "up" },
-    { label: "CTC Ratio", value: "18.2%", change: "-0.8%", trend: "down" },
-    { label: "Op. Efficiency", value: "92.4%", change: "+4.1%", trend: "up" },
+    { 
+      label: "Profit Progress", 
+      value: `${profitProgress}%`, 
+      change: `${latestActualProfit.toFixed(1)}% achieved`, 
+      trend: "up" 
+    },
+    { 
+      label: "CTC Progress", 
+      value: `${ctcProgress}%`, 
+      change: `${(100 - latestActualCTC).toFixed(1)}% reduced`, 
+      trend: "down" 
+    },
+    { 
+      label: "Net Savings", 
+      value: formatCurrency(Math.abs(totalSavings)), 
+      change: totalSavings > 0 ? "Positive ROI" : "Investment", 
+      trend: totalSavings > 0 ? "up" : "down" 
+    },
   ];
 
   return (
@@ -47,14 +47,29 @@ const OutcomeCharts = () => {
             Real-time tracking vs. projections
           </p>
         </div>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-0.5 bg-neon-green rounded" />
+            <span className="text-xs text-muted-foreground">Actual</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-0.5 bg-neon-green/50 rounded border-dashed" style={{ borderStyle: 'dashed' }} />
+            <span className="text-xs text-muted-foreground">Projected</span>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-12 gap-4">
         {/* Profit Growth Chart */}
         <div className="col-span-5 glass-panel rounded-xl p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-4 h-4 text-neon-green" />
-            <span className="text-sm font-semibold">Profit Growth Trajectory</span>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-neon-green" />
+              <span className="text-sm font-semibold">Profit Growth Trajectory</span>
+            </div>
+            <span className="text-xs px-2 py-1 rounded-full bg-neon-green/10 text-neon-green font-mono-nums">
+              Target: +{profitTarget}%
+            </span>
           </div>
           <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">
@@ -77,6 +92,7 @@ const OutcomeCharts = () => {
                   fontSize={10}
                   tickLine={false}
                   tickFormatter={(v) => `${v}%`}
+                  domain={[0, Math.max(profitTarget + 2, 18)]}
                 />
                 <Tooltip
                   contentStyle={{
@@ -85,6 +101,7 @@ const OutcomeCharts = () => {
                     borderRadius: "8px",
                     fontSize: "12px",
                   }}
+                  formatter={(value: number) => [`${value?.toFixed(1)}%`, '']}
                 />
                 <Area
                   type="monotone"
@@ -93,6 +110,7 @@ const OutcomeCharts = () => {
                   strokeWidth={2}
                   fill="url(#profitGradient)"
                   strokeDasharray="5 5"
+                  name="Projected"
                 />
                 <Line
                   type="monotone"
@@ -101,6 +119,7 @@ const OutcomeCharts = () => {
                   strokeWidth={3}
                   dot={{ fill: "hsl(145, 80%, 42%)", strokeWidth: 0, r: 4 }}
                   connectNulls={false}
+                  name="Actual"
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -109,9 +128,14 @@ const OutcomeCharts = () => {
 
         {/* CTC Cost Trend */}
         <div className="col-span-5 glass-panel rounded-xl p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <Percent className="w-4 h-4 text-neon-orange" />
-            <span className="text-sm font-semibold">CTC Cost Trend</span>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Percent className="w-4 h-4 text-neon-orange" />
+              <span className="text-sm font-semibold">CTC Cost Trend</span>
+            </div>
+            <span className="text-xs px-2 py-1 rounded-full bg-neon-orange/10 text-neon-orange font-mono-nums">
+              Target: −{ctcTarget}%
+            </span>
           </div>
           <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">
@@ -133,7 +157,7 @@ const OutcomeCharts = () => {
                   stroke="hsl(215, 20%, 55%)"
                   fontSize={10}
                   tickLine={false}
-                  domain={[97.5, 100.5]}
+                  domain={[97, 101]}
                   tickFormatter={(v) => `${v}%`}
                 />
                 <Tooltip
@@ -143,6 +167,7 @@ const OutcomeCharts = () => {
                     borderRadius: "8px",
                     fontSize: "12px",
                   }}
+                  formatter={(value: number) => [`${value?.toFixed(2)}%`, '']}
                 />
                 <Area
                   type="monotone"
@@ -151,6 +176,7 @@ const OutcomeCharts = () => {
                   strokeWidth={2}
                   fill="url(#ctcGradient)"
                   strokeDasharray="5 5"
+                  name="Projected"
                 />
                 <Line
                   type="monotone"
@@ -159,6 +185,7 @@ const OutcomeCharts = () => {
                   strokeWidth={3}
                   dot={{ fill: "hsl(25, 95%, 53%)", strokeWidth: 0, r: 4 }}
                   connectNulls={false}
+                  name="Actual"
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -170,7 +197,11 @@ const OutcomeCharts = () => {
           {metrics.map((metric) => (
             <div key={metric.label} className="glass-panel rounded-xl p-4">
               <div className="flex items-center gap-2 mb-2">
-                <Activity className="w-3.5 h-3.5 text-neon-cyan" />
+                {metric.label.includes("Savings") ? (
+                  <DollarSign className="w-3.5 h-3.5 text-neon-cyan" />
+                ) : (
+                  <Activity className="w-3.5 h-3.5 text-neon-cyan" />
+                )}
                 <span className="text-xs text-muted-foreground">{metric.label}</span>
               </div>
               <div className="flex items-end justify-between">

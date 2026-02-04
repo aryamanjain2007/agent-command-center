@@ -1,32 +1,12 @@
 import { AlertTriangle, ArrowRight, CheckCircle2, Zap } from "lucide-react";
+import { ConflictData } from "@/lib/calculations";
 
-const ConflictResolution = () => {
-  const conflicts = [
-    {
-      id: 1,
-      conflict: "Sales Hiring Freeze",
-      versus: "CTC Reduction Target",
-      resolution: "Automate sales workflows + implement variable compensation structure",
-      status: "resolved",
-      agents: ["Sales", "HR", "Finance"],
-    },
-    {
-      id: 2,
-      conflict: "Marketing Budget Increase",
-      versus: "Overall Cost Control",
-      resolution: "Shift to performance marketing with 40% lower CAC via AI targeting",
-      status: "resolved",
-      agents: ["Marketing", "Finance"],
-    },
-    {
-      id: 3,
-      conflict: "Support Team Expansion",
-      versus: "Headcount Freeze",
-      resolution: "Deploy AI chatbot handling 60% of L1 queries, upskill existing team",
-      status: "in-progress",
-      agents: ["Support", "Operations", "HR"],
-    },
-  ];
+interface ConflictResolutionProps {
+  conflicts: ConflictData[];
+}
+
+const ConflictResolution = ({ conflicts }: ConflictResolutionProps) => {
+  const resolvedCount = conflicts.filter(c => c.status === "resolved").length;
 
   return (
     <div className="w-full px-6 py-4">
@@ -44,9 +24,9 @@ const ConflictResolution = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">3 conflicts</span>
+            <span className="text-xs text-muted-foreground">{conflicts.length} conflicts</span>
             <span className="text-xs px-2 py-1 rounded-full bg-neon-green/10 text-neon-green">
-              2 resolved
+              {resolvedCount} resolved
             </span>
           </div>
         </div>
